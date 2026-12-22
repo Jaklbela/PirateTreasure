@@ -7,6 +7,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import io.github.jaklbela.Main;
 import io.github.jaklbela.ui.components.LiveBackground;
 import io.github.jaklbela.ui.screens.MenuUi;
+import io.github.jaklbela.utils.Level;
+import io.github.jaklbela.utils.LevelManager;
 
 public class MenuScreen extends BaseScreen {
     private final MenuUi menuUi;
@@ -25,17 +27,12 @@ public class MenuScreen extends BaseScreen {
 
     private void updateList() {
 
-        String[] levelsArray = new String[]{
-            "First fight",
-            "Revenge of pit",
-            "The empire strikes",
-            "Attack of stars",
-            "Attack of stars",
-            "Attack of stars",
-            "Attack of stars"
-        };
-
-        menuUi.listView.setItems(levelsArray);
+        String[] levelList = new String[LevelManager.getAllLevels().length];
+        for (int i = 0; i < LevelManager.getAllLevels().length; i++) {
+            Level level = LevelManager.getAllLevels()[i];
+            levelList[i] = level.getName() + (LevelManager.isLevelAvailable(i) ? "" : " (-)");
+        }
+        menuUi.listView.setItems(levelList);
     }
 
     private void setListeners() {
@@ -54,6 +51,9 @@ public class MenuScreen extends BaseScreen {
     ClickListener onButtonStartClickedListener = new ClickListener() {
         @Override
         public void clicked(InputEvent event, float x, float y) {
+            menuUi.listView.getSelectedIndex();
+            if (!LevelManager.isLevelAvailable(menuUi.listView.getSelectedIndex())) return;
+            mainClass.gameScreen.setLevel(LevelManager.getLevel(menuUi.listView.getSelectedIndex())); //later
             mainClass.setScreen(mainClass.gameScreen);
         }
     };
