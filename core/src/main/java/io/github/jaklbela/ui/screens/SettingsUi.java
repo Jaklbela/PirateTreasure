@@ -1,5 +1,7 @@
 package io.github.jaklbela.ui.screens;
 
+import static io.github.jaklbela.game.GameSettings.localizationBundle;
+
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -22,9 +24,9 @@ public class SettingsUi extends UiComponent {
     public SettingsUi(Skin skin) {
         super();
 
-        homeButton = new TextButton("home", skin);
-        resetLevelsButton = new TextButton("reset levels", skin);
-        Label titleLabel = new Label("Settings", skin, "labelTitle");
+        homeButton = new TextButton(localizationBundle.get("homeButtonText"), skin);
+        resetLevelsButton = new TextButton(localizationBundle.get("resetLevelsButtonText"), skin);
+        Label titleLabel = new Label(localizationBundle.get("settingsScreenTitleText"), skin, "labelTitle");
         liveBackground = new LiveBackground();
 
         addActor(liveBackground);

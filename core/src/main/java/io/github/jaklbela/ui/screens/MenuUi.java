@@ -1,5 +1,7 @@
 package io.github.jaklbela.ui.screens;
 
+import static io.github.jaklbela.game.GameSettings.localizationBundle;
+
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.List;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
@@ -30,10 +32,10 @@ public class MenuUi extends UiComponent {
     LiveBackground liveBackground;
 
     public MenuUi(Skin skin) {
-        startButton = new TextButton("start this game", skin);
-        exitButton = new TextButton("exit game", skin);
-        settingsButton = new TextButton("settings", skin);
-        Label title = new Label("Pirate treasure", skin, "labelTitle");
+        startButton = new TextButton(localizationBundle.get("startButtonText"), skin);
+        exitButton = new TextButton(localizationBundle.get("exitButtonText"), skin);
+        settingsButton = new TextButton(localizationBundle.get("settingsButtonText"), skin);
+        Label title = new Label(localizationBundle.get("menuScreenTitleText"), skin, "labelTitle");
         liveBackground = new LiveBackground();
         addActor(liveBackground);
 
