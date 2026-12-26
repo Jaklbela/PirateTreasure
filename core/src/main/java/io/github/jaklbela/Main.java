@@ -16,7 +16,6 @@ public class Main extends Game {
 
     public OrthographicCamera camera;
     public Skin skin;
-
     public GameScreen gameScreen;
     public MenuScreen menuScreen;
     public SettingsScreen settingsScreen;

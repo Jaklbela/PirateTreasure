@@ -15,4 +15,14 @@ public class GameSettings {
     private static final String LOCALIZATION_BUNDLE_PATH = "localization/bundle";
     //Публичное поле с нашим словарем
     public static I18NBundle localizationBundle = I18NBundle.createBundle(Gdx.files.internal(LOCALIZATION_BUNDLE_PATH));
+
+    public static final float SCALE = 0.014f;
+    public static final int PLAYER_LIVES = 3;
+    public static final short FLOOR_BIT = 1;
+    public static final short PLAYER_BIT = 4;
+    public static final short ENEMY_BIT = 8;
+
+    public static final float STEP_TIME = 1f / 60f;
+    public static final int VELOCITY_ITERATIONS = 6;
+    public static final int POSITION_ITERATIONS = 6;
 }
