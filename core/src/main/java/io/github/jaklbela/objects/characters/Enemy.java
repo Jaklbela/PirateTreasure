@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
@@ -20,14 +21,18 @@ import io.github.jaklbela.objects.PhysicalObject;
 
 public class Enemy extends PhysicalActor implements Disposable {
 
-    private enum State {IDLE}
+    private enum State {IDLE, RUNNING}
 
     private Animation<TextureRegion> idleAnimation;
+    private Animation<TextureRegion> runAnimation;
     private TextureRegionDrawable drawable;
     private float timer;
     private float tileScale;
     private State state;
     private int walkLength;
+    private boolean needToBeSwapped;
+    private float initialX;
+    private boolean moveRightFlag;
 
     public Enemy(World world, Rectangle bounds, int walkLength, float tileScale) {
         this.tileScale = tileScale;
@@ -39,32 +44,79 @@ public class Enemy extends PhysicalActor implements Disposable {
                 .build(this)
         );
 
+        initialX = bounds.getX();
+        moveRightFlag = true;
         timer = 0;
         state = State.IDLE;
         this.walkLength = walkLength;
         setSize(bounds.getWidth() * 2 * tileScale, bounds.getHeight() * tileScale);
         createAnimations();
+        moveRight();
     }
 
     private void createAnimations() {
-        Texture texture = new Texture(GameResources.HERO_IMAGE_PATH);
+        Texture texture = new Texture(GameResources.ENEMY_IMAGE_PATH);
         Array<TextureRegion> frames = new Array<>();
         drawable = new TextureRegionDrawable();
         setDrawable(drawable);
 
         for (int i = 0; i < 7; i++) {
-            frames.add(new TextureRegion(texture, 34 * i, 30, 34, 30));
+            frames.add(new TextureRegion(texture, 34 * i, 0, 34, 30));
+        }
+        idleAnimation = new Animation<>(0.15f, frames, Animation.PlayMode.LOOP);
+        frames.clear();
+
+        for (int i = 0; i < 6; i++) {
+            frames.add(new TextureRegion(texture, i * 34, 30, 34, 30));
+        }
+        runAnimation = new Animation<>(0.15f, frames, Animation.PlayMode.LOOP);
+        frames.clear();
+    }
+
+    private void moveLeft() {
+        getPhysicalObject().getBody().applyForceToCenter(new Vector2(-5f, 0), true);
+        needToBeSwapped = true;
+        state = State.RUNNING;
+    }
+
+    private void moveRight() {
+        getPhysicalObject().getBody().applyForceToCenter(new Vector2(5f, 0), true);
+        needToBeSwapped = false;
+        state = State.RUNNING;
+    }
+
+    private void setAppropriateDrawable(float delta) {
+        TextureRegion region;
+
+        switch (state) {
+            case RUNNING: {
+                region = runAnimation.getKeyFrame(timer);
+                break;
+            }
+            default:
+                region = idleAnimation.getKeyFrame(timer);
         }
 
-        idleAnimation = new Animation<>(0.15f, frames, Animation.PlayMode.LOOP);
+        if (needToBeSwapped == region.isFlipX()) region.flip(true, false);
+
+        timer += delta;
+        drawable.setRegion(region);
     }
 
     @Override
     public void act(float delta) {
-        TextureRegion region = idleAnimation.getKeyFrame(timer);
+        setAppropriateDrawable(delta);
 
-        timer += delta;
-        drawable.setRegion(region);
+        if (walkLength != 0) {
+            if (moveRightFlag) moveRight();
+            else moveLeft();
+
+            if (getPhysicalObject().getBody().getPosition().x / SCALE - initialX > walkLength * 32) {
+                moveRightFlag = false;
+            } else if (getPhysicalObject().getBody().getPosition().x / SCALE - initialX < 0) {
+                moveRightFlag = true;
+            }
+        }
 
         setPosition(
             (getPhysicalObject().getBody().getPosition().x) / SCALE * tileScale - getWidth() / 2,
