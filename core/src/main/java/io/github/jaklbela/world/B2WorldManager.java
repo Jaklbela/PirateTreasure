@@ -27,7 +27,7 @@ import io.github.jaklbela.utils.MapManager;
 public class B2WorldManager implements Disposable {
     public World world;
     private float accumulator;
-    private Player player;
+    public Player player;
     private ArrayList<Actor> actorsList;
     private ArrayList<Disposable> disposablesList;
 
